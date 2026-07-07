@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownAZ, ArrowUpAZ, Plus, Trash2, WifiOff } from 'lucide-react';
+import { ArrowDownAZ, ArrowUpAZ, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/common/components/ui/button';
 import { Card, CardContent } from '@/common/components/ui/card';
 import { Label } from '@/common/components/ui/label';
@@ -59,11 +59,11 @@ export function ExpensesScreen() {
         current.map((expense) =>
           expense.id === dialogMode.expense.id
             ? {
-                ...expense,
-                ...values,
-                amount: Number(values.amount),
-                updatedAt: new Date().toISOString(),
-              }
+              ...expense,
+              ...values,
+              amount: Number(values.amount),
+              updatedAt: new Date().toISOString(),
+            }
             : expense,
         ),
       );
@@ -150,47 +150,39 @@ export function ExpensesScreen() {
         })}
       </section>
 
-      <Card className="py-0" aria-label="Table controls" role="region">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <WifiOff className="size-4" aria-hidden="true" />
-            Cat facts gracefully fall back when offline.
-          </div>
-          <div className="ml-auto flex items-center gap-2 max-sm:ml-0 max-sm:w-full">
-            <Label className="shrink-0" htmlFor="expense-sort">
-              Sort by
-            </Label>
-            <Select
-              value={sortKey}
-              onValueChange={(value) => handleSortChange(value as SortKey)}
-            >
-              <SelectTrigger className="h-10 min-w-36" id="expense-sort">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                <SelectItem value="createdAt">Newest</SelectItem>
-                <SelectItem value="itemName">Name</SelectItem>
-                <SelectItem value="category">Category</SelectItem>
-                <SelectItem value="amount">Amount</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              aria-label={sortDirection === 'asc' ? 'Ascending' : 'Descending'}
-              onClick={() => handleSortChange(sortKey)}
-              variant="secondary"
-            >
-              {sortDirection === 'asc' ? (
-                <ArrowDownAZ className="size-4" aria-hidden="true" />
-              ) : (
-                <ArrowUpAZ className="size-4" aria-hidden="true" />
-              )}
-              <span className="max-sm:sr-only">
-                {sortDirection === 'asc' ? 'Ascending' : 'Descending'}
-              </span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="ml-auto flex items-center gap-2 max-sm:ml-0 max-sm:w-full">
+        <Label className="shrink-0" htmlFor="expense-sort">
+          Sort by
+        </Label>
+        <Select
+          value={sortKey}
+          onValueChange={(value) => handleSortChange(value as SortKey)}
+        >
+          <SelectTrigger className="h-10 min-w-36" id="expense-sort">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            <SelectItem value="createdAt">Newest</SelectItem>
+            <SelectItem value="itemName">Name</SelectItem>
+            <SelectItem value="category">Category</SelectItem>
+            <SelectItem value="amount">Amount</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button
+          aria-label={sortDirection === 'asc' ? 'Ascending' : 'Descending'}
+          onClick={() => handleSortChange(sortKey)}
+          variant="secondary"
+        >
+          {sortDirection === 'asc' ? (
+            <ArrowDownAZ className="size-4" aria-hidden="true" />
+          ) : (
+            <ArrowUpAZ className="size-4" aria-hidden="true" />
+          )}
+          <span className="max-sm:sr-only">
+            {sortDirection === 'asc' ? 'Ascending' : 'Descending'}
+          </span>
+        </Button>
+      </div>
 
       <ExpenseTable
         expenses={sortedExpenses}
