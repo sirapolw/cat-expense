@@ -21,6 +21,8 @@
   "dependencies": {
     "@fontsource-variable/inter": "latest",
     "@hookform/resolvers": "latest",
+    "@tanstack/react-query": "^5.101.2",
+    "axios": "^1.18.1",
     "class-variance-authority": "latest",
     "clsx": "latest",
     "lucide-react": "latest",

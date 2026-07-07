@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { Button } from '@/common/components/ui/button';
@@ -23,15 +24,17 @@ import {
   SelectValue,
 } from '@/common/components/ui/select';
 import { cn } from '@/common/lib/utils';
-import { fetchCatFact } from '../lib/catFacts';
+import { catFactQueryOptions } from '../lib/catFacts';
 import { expenseCategories } from '../lib/expenses';
 import { expenseSchema } from '../lib/schema';
 import type { CatFactResult, ExpenseDialogMode, ExpenseFormValues } from '../lib/types';
 
 type ExpenseFormInput = z.input<typeof expenseSchema>;
 
+type OpenExpenseDialogMode = Exclude<ExpenseDialogMode, { kind: 'closed' }>;
+
 type ExpenseDialogProps = {
-  mode: ExpenseDialogMode;
+  mode: OpenExpenseDialogMode;
   onClose: () => void;
   onSubmit: (values: ExpenseFormValues) => void;
 };
@@ -42,13 +45,12 @@ const emptyValues: ExpenseFormValues = {
   amount: 0,
 };
 
-export function ExpenseDialog({ mode, onClose, onSubmit }: ExpenseDialogProps) {
-  const isOpen = mode.kind !== 'closed';
-  const [catFact, setCatFact] = useState<CatFactResult>({
-    status: 'loading',
-    fact: 'Fetching a cat fact...',
-  });
+const loadingCatFact: CatFactResult = {
+  status: 'loading',
+  fact: 'Fetching a cat fact...',
+};
 
+export function ExpenseDialog({ mode, onClose, onSubmit }: ExpenseDialogProps) {
   const defaultValues = useMemo<ExpenseFormValues>(() => {
     if (mode.kind === 'edit') {
       return {
@@ -72,33 +74,27 @@ export function ExpenseDialog({ mode, onClose, onSubmit }: ExpenseDialogProps) {
     resolver: standardSchemaResolver(expenseSchema),
   });
 
+  const { data: catFactData, isPending, isFetching, refetch } = useQuery(catFactQueryOptions());
+
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     reset(defaultValues);
+  }, [defaultValues, reset]);
 
-    const controller = new AbortController();
-    void fetchCatFact(controller.signal).then((result) => {
-      setCatFact(result);
-    });
+  const catFact: CatFactResult = isPending
+    ? loadingCatFact
+    : (catFactData ?? loadingCatFact);
 
-    return () => controller.abort();
-  }, [defaultValues, isOpen, reset]);
-
-  if (!isOpen) {
-    return null;
-  }
+  const handleRefreshCatFact = () => {
+    void refetch();
+  };
 
   const title = mode.kind === 'edit' ? 'Edit Expense' : 'Expense Detail';
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent aria-describedby="expense-dialog-description">
         <DialogHeader>
           <div>
-
             <DialogTitle id="expense-dialog-title">{title}</DialogTitle>
           </div>
         </DialogHeader>
@@ -107,16 +103,31 @@ export function ExpenseDialog({ mode, onClose, onSubmit }: ExpenseDialogProps) {
           className={cn(
             'flex flex-col items-start gap-2.5 rounded-lg border border-primary/30 bg-primary/10 p-3.5',
             catFact.status === 'fallback' &&
-            'border-yellow-500/40 bg-yellow-950 text-yellow-200',
+              'border-yellow-500/40 bg-yellow-950 text-yellow-200',
           )}
           data-status={catFact.status}
         >
+          <div className="flex w-full items-center justify-between gap-2">
+            <p className="text-xs font-bold text-muted-foreground uppercase">
+              Random cat fact
+            </p>
+            <Button
+              aria-label="Refresh cat fact"
+              disabled={isFetching}
+              onClick={handleRefreshCatFact}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <RefreshCw
+                className={cn(isFetching && 'animate-spin')}
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
           {catFact.status === 'loading' ? (
-            <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
           ) : null}
-          <p className="mb-1 text-xs font-bold text-muted-foreground uppercase">
-            Random cat fact
-          </p>
           <DialogDescription
             className={cn(
               catFact.status === 'fallback' ? 'text-yellow-200' : 'text-foreground',

@@ -28,7 +28,9 @@ export type SortKey = 'createdAt' | 'itemName' | 'category' | 'amount';
 export type SortDirection = 'asc' | 'desc';
 
 export type ExpenseDialogMode =
-  { kind: 'closed' } | { kind: 'add' } | { kind: 'edit'; expense: Expense };
+  | { kind: 'closed' }
+  | { kind: 'add' }
+  | { kind: 'edit'; expense: Expense };
 
 export type CatFactResult =
   | { status: 'loading'; fact: string }

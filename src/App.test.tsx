@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,13 +6,9 @@ import { renderApp } from './test/render-app';
 
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ fact: 'Cats remember good UX.' }),
-    }),
-  );
+  vi.spyOn(axios, 'get').mockResolvedValue({
+    data: { fact: 'Cats remember good UX.' },
+  });
   vi.stubGlobal('crypto', {
     randomUUID: vi.fn(() => `id-${Math.random()}`),
   });

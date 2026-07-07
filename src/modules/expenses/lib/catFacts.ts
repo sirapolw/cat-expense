@@ -1,3 +1,5 @@
+import { queryOptions, type QueryFunctionContext } from '@tanstack/react-query';
+import axios, { isAxiosError, type AxiosInstance } from 'axios';
 import type { CatFactResult } from './types';
 
 const fallbackFacts = [
@@ -11,18 +13,27 @@ type CatFactApiResponse = {
   fact?: string;
 };
 
+export type CatFactData = Exclude<CatFactResult, { status: 'loading' }>;
+
+export const catFactQueryKey = ['cat-fact'] as const;
+
+export function catFactQueryOptions() {
+  return queryOptions<CatFactData, Error, CatFactData, typeof catFactQueryKey>({
+    queryKey: catFactQueryKey,
+    queryFn: ({ signal }: QueryFunctionContext<typeof catFactQueryKey>) =>
+      fetchCatFact(signal),
+    staleTime: 0,
+  });
+}
+
 export async function fetchCatFact(
   signal?: AbortSignal,
-  fetcher: typeof fetch = fetch,
-): Promise<CatFactResult> {
+  client: AxiosInstance = axios,
+): Promise<CatFactData> {
   try {
-    const response = await fetcher('https://catfact.ninja/fact', { signal });
-
-    if (!response.ok) {
-      throw new Error(`Cat fact request failed with ${response.status}`);
-    }
-
-    const data = (await response.json()) as CatFactApiResponse;
+    const { data } = await client.get<CatFactApiResponse>('https://catfact.ninja/fact', {
+      signal,
+    });
     const fact = data.fact?.trim();
 
     if (!fact) {
@@ -31,7 +42,10 @@ export async function fetchCatFact(
 
     return { status: 'ready', fact };
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (
+      (error instanceof DOMException && error.name === 'AbortError') ||
+      isAxiosError(error) && error.code === 'ERR_CANCELED'
+    ) {
       throw error;
     }
 
