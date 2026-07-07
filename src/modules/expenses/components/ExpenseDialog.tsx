@@ -92,7 +92,7 @@ export function ExpenseDialog({ mode, onClose, onSubmit }: ExpenseDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby="expense-dialog-description">
+      <DialogContent aria-describedby="expense-dialog-description" aria-labelledby="expense-dialog-title">
         <DialogHeader>
           <div>
             <DialogTitle id="expense-dialog-title">{title}</DialogTitle>

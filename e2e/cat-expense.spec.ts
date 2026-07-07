@@ -58,8 +58,9 @@ test('edits and duplicates a single expense', async ({ page }) => {
   await addExpense(page, 'Laser pointer', 'Accessory', '12.50');
 
   await page.getByRole('button', { name: /edit laser pointer/i }).click();
-  await page.getByLabel(/item name/i).fill('Rechargeable laser');
-  await page.getByRole('button', { name: /save expense/i }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: /item name/i }).fill('Rechargeable laser');
+  await dialog.getByRole('button', { name: /save expense/i }).click();
 
   await expect(page.getByText('Rechargeable laser')).toBeVisible();
   await page.getByRole('button', { name: /duplicate rechargeable laser/i }).click();
@@ -73,11 +74,11 @@ async function addExpense(
   amount: string,
 ) {
   await page.getByRole('button', { name: /add expense/i }).click();
-  const dialog = page.getByRole('dialog', { name: /expense detail/i });
-  await expect(page.getByText('Cats inspect every receipt.')).toBeVisible();
-  await dialog.getByLabel(/item name/i).fill(itemName);
-  await dialog.getByLabel(/category/i).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Cats inspect every receipt.')).toBeVisible();
+  await dialog.getByRole('textbox', { name: /item name/i }).fill(itemName);
+  await dialog.getByRole('combobox', { name: /category/i }).click();
   await page.getByRole('option', { name: category, exact: true }).click();
-  await dialog.getByLabel(/amount/i).fill(amount);
+  await dialog.getByRole('spinbutton', { name: /amount/i }).fill(amount);
   await dialog.getByRole('button', { name: /submit/i }).click();
 }
